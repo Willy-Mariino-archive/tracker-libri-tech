@@ -1,85 +1,36 @@
 <!DOCTYPE html>
 <html lang="it">
+
 <head>
-<meta charset="utf-8">
-<title>Libri per sviluppatori web intermedi</title>
-<meta name="claude:search" content="Lista di lettura interattiva con i migliori libri su JavaScript, TypeScript e React per chi ha già un livello intermedio. Si filtra per area e si segna lo stato di ogni libro (da leggere, in lettura, letto) con una barra di avanzamento.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Literata:wght@500;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#f2f5f7;--surface:#fff;--ink:#14202b;--muted:#5a6a78;--line:#d5dde3;--accent:#0f6b6b;--accent-ink:#fff;--warm:#b7791f;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181f;--surface:#18232c;--ink:#e8eef2;--muted:#93a3b0;--line:#2b3a46;--accent:#4fc1b8;--accent-ink:#06211f;--warm:#e0a94a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#10181f;--surface:#18232c;--ink:#e8eef2;--muted:#93a3b0;--line:#2b3a46;--accent:#4fc1b8;--accent-ink:#06211f;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
-main{max-width:760px;margin:0 auto;padding:28px 18px 56px}
-h1{font:700 2rem/1.15 Literata,Georgia,serif;margin:0 0 6px}
-.sub{color:var(--muted);margin:0 0 22px}
-.prog{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-.bar{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
-.chips button{font:inherit;padding:6px 14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;cursor:pointer}
-.chips button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.book{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:6px;padding:14px 16px;margin-bottom:12px;display:grid;grid-template-columns:1fr auto;gap:6px 14px}
-.book.rec{border-left-color:var(--accent)}
-.book.done{opacity:.6}
-.book h2{font:700 1.08rem/1.3 Literata,Georgia,serif;margin:0}
-.by{color:var(--muted);font-size:.9rem}
-.note{grid-column:1/-1;margin:4px 0 0;font-size:.95rem}
-.tags{grid-column:1/-1;font-size:.82rem;color:var(--muted)}
-.tags b{color:var(--accent);font-weight:500}
-.st{align-self:start;font:inherit;font-size:.85rem;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;min-width:98px}
-.st[data-s="1"]{border-color:var(--warm);color:var(--warm)}
-.st[data-s="2"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.foot{color:var(--muted);font-size:.88rem;margin-top:24px}
-</style>
+    <meta charset="utf-8">
+    <title>Libri per sviluppatori web intermedi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Literata:wght@500;700&family=IBM+Plex+Sans:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-<main>
-<h1>Libri per sviluppatori web intermedi</h1>
-<p class="sub">JavaScript, TypeScript e React: titoli aggiornati al 2026. Il bordo colorato indica i più utili per il salto di livello.</p>
-<div class="prog"><div class="bar"><i id="fill"></i></div><span id="count">0 su 0 letti</span></div>
-<div class="chips" id="chips" role="group" aria-label="Filtra per area"></div>
-<div id="list"></div>
-<p class="foot">Premi il pulsante di stato per passare da “Da leggere” a “In lettura” a “Letto”. Edizioni e prezzi vanno verificati presso l’editore.</p>
-</main>
-<script>
-var B=[
-{id:"ydkjs",t:"You Don’t Know JS Yet: Get Started",a:"Kyle Simpson",c:"JavaScript",l:"Intermedio–avanzato",r:1,n:"Non dà nulla per scontato e spiega i meccanismi del linguaggio in modo conciso: il passo naturale per andare oltre l’uso quotidiano."},
-{id:"eloq",t:"Eloquent JavaScript",a:"Marijn Haverbeke",c:"JavaScript",l:"Intermedio",r:0,n:"Si legge anche gratis online. Ha molto da offrire anche a chi non è più principiante."},
-{id:"effjs",t:"Effective JavaScript",a:"David Herman",c:"JavaScript",l:"Intermedio–avanzato",r:0,n:"Raccolta di pratiche per scrivere JavaScript più robusto e prevedibile."},
-{id:"ninja",t:"Secrets of the JavaScript Ninja",a:"John Resig, Bear Bibeault",c:"JavaScript",l:"Intermedio–avanzato",r:0,n:"Tecniche complesse e codice efficiente e manutenibile, con esempi ed esercizi."},
-{id:"efft",t:"Effective TypeScript, 2ª ed.",a:"Dan Vanderkam",c:"TypeScript",l:"Intermedio",r:1,n:"83 regole pratiche su come si usa davvero TypeScript (O’Reilly, 2024)."},
-{id:"tt",t:"Total TypeScript",a:"Matt Pocock, Taylor Bell",c:"TypeScript",l:"Intermedio",r:0,n:"Uscito ad aprile 2026, con un approccio centrato sull’editor (No Starch Press)."},
-{id:"fluent",t:"Fluent React",a:"Tejas Kumar",c:"React",l:"Intermedio–avanzato",r:1,n:"Spiega come funziona React dentro, non solo come si usa (marzo 2024)."},
-{id:"rkc",t:"React Key Concepts, 2ª ed.",a:"Maximilian Schwarzmüller",c:"React",l:"Principiante–intermedio",r:0,n:"544 pagine su React 19: utile come ripasso solido dei fondamenti (Packt, 2025)."},
-{id:"rdp",t:"React Design Patterns and Best Practices, 5ª ed.",a:"Carlos Santana Roldán",c:"React",l:"Intermedio–avanzato",r:0,n:"666 pagine su pattern con React 19 e Next.js (Packt, 2026)."},
-{id:"raap",t:"React Application Architecture for Production, 2ª ed.",a:"",c:"React",l:"Intermedio–avanzato",r:1,n:"Come strutturare codebase di team, con TypeScript, React Router 7 e Vite (maggio 2026)."}
-];
-var LAB=["Da leggere","In lettura","Letto"],S={},F="Tutti";
-try{S=JSON.parse(localStorage.getItem("libriwd")||"{}")}catch(e){S={}}
-function save(){try{localStorage.setItem("libriwd",JSON.stringify(S))}catch(e){}}
-function render(){
-var cats=["Tutti"].concat(B.map(function(b){return b.c}).filter(function(c,i,a){return a.indexOf(c)===i}));
-var ch=document.getElementById("chips");ch.innerHTML="";
-cats.forEach(function(c){var x=document.createElement("button");x.textContent=c;x.setAttribute("aria-pressed",c===F);x.onclick=function(){F=c;render()};ch.appendChild(x)});
-var L=document.getElementById("list");L.innerHTML="";
-B.filter(function(b){return F==="Tutti"||b.c===F}).forEach(function(b){
-var s=S[b.id]||0,d=document.createElement("article");
-d.className="book"+(b.r?" rec":"")+(s===2?" done":"");
-var by=b.a?'<div class="by">'+b.a+'</div>':'';
-d.innerHTML='<div><h2>'+b.t+'</h2>'+by+'</div><button class="st" data-s="'+s+'">'+LAB[s]+'</button><p class="note">'+b.n+'</p><div class="tags"><b>'+b.c+'</b> · '+b.l+'</div>';
-d.querySelector("button").onclick=function(){S[b.id]=((S[b.id]||0)+1)%3;save();render()};
-L.appendChild(d)});
-var done=B.filter(function(b){return S[b.id]===2}).length;
-document.getElementById("fill").style.width=(done/B.length*100)+"%";
-document.getElementById("count").textContent=done+" su "+B.length+" letti";
-}
-render();
-</script>
+    <main>
+        <h1>Libri per sviluppatori web intermedi</h1>
+        <p class="sub">JavaScript, TypeScript e React: titoli aggiornati al 2026. Il bordo colorato indica i più utili
+            per il salto di livello.</p>
+
+        <div class="prog">
+            <div class="bar"><i id="fill"></i></div>
+            <span id="count">0 su 0 letti</span>
+        </div>
+
+        <div class="chips" id="chips" role="group" aria-label="Filtra per area"></div>
+        <div id="list"></div>
+
+        <p class="foot">Premi il pulsante di stato per passare da "Da leggere" a "In lettura" a "Letto". Edizioni e
+            prezzi vanno verificati presso l'editore.</p>
+    </main>
+
+    <script src="script.js" defer></script>
 </body>
+
 </html>
