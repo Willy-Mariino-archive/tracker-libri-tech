@@ -1,4 +1,4 @@
-const B = [
+const books = [
     {
         id: "ydkjs",
         t: "You Don't Know JS Yet: Get Started",
@@ -91,13 +91,16 @@ const B = [
     }
 ];
 
-const LAB = ["Da leggere", "In lettura", "Letto"];
-let S = {};
-let F = "Tutti";
+const STATUS_LABELS = ["Da leggere", "In lettura", "Letto"];
+let statuses = {};
+let activeFilter = "Tutti";
 
 try {
     S = JSON.parse(localStorage.getItem("libriwd") || "{}");
-} catch (e) {
+
+}
+
+catch (e) {
     S = {};
 }
 
@@ -108,55 +111,56 @@ function save() {
 }
 
 function render() {
-    const cats = ["Tutti"].concat(
-        B.map(b => b.c).filter((c, i, a) => a.indexOf(c) === i)
+    // Costruisce la lista di categorie uniche
+    const categories = ["Tutti"].concat(
+        books.map(book => book.category).filter((cat, i, arr) => arr.indexOf(cat) === i)
     );
 
     // Filtri (chips)
-    const ch = document.getElementById("chips");
-    ch.innerHTML = "";
-    cats.forEach(c => {
-        const x = document.createElement("button");
-        x.textContent = c;
-        x.setAttribute("aria-pressed", c === F);
-        x.onclick = () => { F = c; render(); };
-        ch.appendChild(x);
+    const chipsContainer = document.getElementById("chips");
+    chipsContainer.innerHTML = "";
+    categories.forEach(category => {
+        const chipButton = document.createElement("button");
+        chipButton.textContent = category;
+        chipButton.setAttribute("aria-pressed", category === activeFilter);
+        chipButton.onclick = () => { activeFilter = category; render(); };
+        chipsContainer.appendChild(chipButton);
     });
 
     // Lista libri
-    const L = document.getElementById("list");
-    L.innerHTML = "";
-    B
-        .filter(b => F === "Tutti" || b.c === F)
-        .forEach(b => {
-            const s = S[b.id] || 0;
-            const d = document.createElement("article");
-            d.className = "book" + (b.r ? " rec" : "") + (s === 2 ? " done" : "");
+    const listContainer = document.getElementById("list");
+    listContainer.innerHTML = "";
+    books
+        .filter(book => activeFilter === "Tutti" || book.category === activeFilter)
+        .forEach(book => {
+            const status = statuses[book.id] || 0;
+            const bookCard = document.createElement("article");
+            bookCard.className = "book" + (book.recommended ? " rec" : "") + (status === 2 ? " done" : "");
 
-            const by = b.a ? `<div class="by">${b.a}</div>` : "";
-            d.innerHTML = `
+            const authorHtml = book.author ? `<div class="by">${book.author}</div>` : "";
+            bookCard.innerHTML = `
         <div>
-          <h2>${b.t}</h2>
-          ${by}
+          <h2>${book.title}</h2>
+          ${authorHtml}
         </div>
-        <button class="st" data-s="${s}">${LAB[s]}</button>
-        <p class="note">${b.n}</p>
-        <div class="tags"><b>${b.c}</b> · ${b.l}</div>
+        <button class="st" data-s="${status}">${STATUS_LABELS[status]}</button>
+        <p class="note">${book.note}</p>
+        <div class="tags"><b>${book.category}</b> · ${book.level}</div>
       `;
 
-            d.querySelector("button").onclick = () => {
-                S[b.id] = ((S[b.id] || 0) + 1) % 3;
+            bookCard.querySelector("button").onclick = () => {
+                statuses[book.id] = ((statuses[book.id] || 0) + 1) % 3;
                 save();
                 render();
             };
 
-            L.appendChild(d);
+            listContainer.appendChild(bookCard);
         });
 
     // Barra di avanzamento
-    const done = B.filter(b => S[b.id] === 2).length;
-    document.getElementById("fill").style.width = (done / B.length * 100) + "%";
-    document.getElementById("count").textContent = done + " su " + B.length + " letti";
+    const doneCount = books.filter(book => statuses[book.id] === 2).length;
+    document.getElementById("fill").style.width = (doneCount / books.length * 100) + "%";
+    document.getElementById("count").textContent = doneCount + " su " + books.length + " letti";
 }
 
 render();   
